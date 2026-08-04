@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('home')}
           className="group focus:outline-none"
         >
-          <Logo siteSettings={siteSettings} size="md" darkMode={darkMode} />
+          <Logo siteSettings={siteSettings} size="md" darkMode={darkMode} showText={false} />
         </button>
 
         {/* Desktop Navigation Links */}
