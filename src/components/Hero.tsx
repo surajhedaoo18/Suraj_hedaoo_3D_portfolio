@@ -31,6 +31,7 @@ export const Hero: React.FC<HeroProps> = ({ onViewPortfolio, onContactClick, dar
       <div className="max-w-5xl mx-auto text-center relative z-10 flex flex-col items-center">
         {/* Status Eyebrow Badge */}
         <motion.div
+          style={{ fontSize: '15px', paddingLeft: '25px', paddingRight: '25px' }}
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
@@ -53,6 +54,7 @@ export const Hero: React.FC<HeroProps> = ({ onViewPortfolio, onContactClick, dar
         >
           <h1 className="text-4xl sm:text-6xl md:text-[84px] lg:text-[100px] font-bold leading-[0.92] uppercase font-hero-name select-none">
             <span
+              style={{ width: '480px', borderStyle: 'none' }}
               className={`block tracking-[0.03em] mb-4 sm:mb-4.5 lg:text-[100px] transition-colors duration-300 ${
                 darkMode
                   ? 'text-[#F5F5F5] [text-shadow:0_4px_12px_rgba(0,0,0,0.12)] [filter:drop-shadow(0_0_5px_rgba(245,245,245,0.05))]'
@@ -62,6 +64,7 @@ export const Hero: React.FC<HeroProps> = ({ onViewPortfolio, onContactClick, dar
               SURAJ
             </span>
             <span
+              style={{ borderWidth: '0px', borderStyle: 'none' }}
               className={`block tracking-[0.03em] lg:text-[100px] transition-colors duration-300 ${
                 darkMode
                   ? 'text-[#FF7A00] [text-shadow:0_4px_12px_rgba(0,0,0,0.12)] [filter:drop-shadow(0_0_5px_rgba(255,122,0,0.05))]'
