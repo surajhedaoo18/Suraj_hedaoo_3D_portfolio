@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : 'bg-[#F47A20] hover:bg-[#e06912] text-white'
             }`}
           >
-            <span>Hire Artist</span>
+            <span>Hire Me</span>
           </a>
         </div>
 

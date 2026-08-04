@@ -124,7 +124,7 @@ export const Hero: React.FC<HeroProps> = ({ onViewPortfolio, onContactClick, dar
                 : 'bg-[#F47A20] hover:bg-[#e06912] text-white shadow-md hover:shadow-xl hover:shadow-[#F47A20]/20'
             }`}
           >
-            <span>Explore Portfolio</span>
+            <span>View Portfolio</span>
             <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
 
@@ -136,7 +136,7 @@ export const Hero: React.FC<HeroProps> = ({ onViewPortfolio, onContactClick, dar
                 : 'border-[#22344A] hover:border-[#22344A] text-[#22344A] hover:text-[#22344A] bg-white hover:bg-[#F5F7FA] shadow-sm'
             }`}
           >
-            Contact Artist
+            Get in Touch
           </button>
         </motion.div>
 
