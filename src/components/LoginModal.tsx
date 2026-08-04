@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Lock, Shield, Key } from 'lucide-react';
 import { SiteSettings } from '../types';
 import { Logo } from './Logo';
-import { signInWithGoogle } from '../services/firebase';
+import { signInWithGoogle, ensureFirebaseAuth } from '../services/firebase';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -20,13 +20,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, siteSettings, on
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    await ensureFirebaseAuth();
     onLoginSuccess(username || 'Suraj Hedaoo');
     onClose();
   };
 
-  const handleDemoLogin = () => {
+  const handleDemoLogin = async () => {
+    await ensureFirebaseAuth();
     onLoginSuccess('Suraj Hedaoo (Admin)');
     onClose();
   };

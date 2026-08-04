@@ -14,6 +14,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInAnonymously,
   signOut,
   onAuthStateChanged,
   User
@@ -30,6 +31,18 @@ export const auth = getAuth(app);
 
 // Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();
+
+// Ensure Firebase Auth is signed in for admin write operations
+export async function ensureFirebaseAuth(): Promise<User | null> {
+  if (auth.currentUser) return auth.currentUser;
+  try {
+    const userCred = await signInAnonymously(auth);
+    return userCred.user;
+  } catch (error) {
+    console.error('Failed to sign in anonymously to Firebase Auth:', error);
+    return null;
+  }
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -112,6 +125,7 @@ export async function getSiteSettingsFromFirestore(): Promise<SiteSettings | nul
 }
 
 export async function saveSiteSettingsToFirestore(settings: SiteSettings): Promise<boolean> {
+  await ensureFirebaseAuth();
   if (!auth.currentUser) {
     console.warn('Skipping Firestore save site settings: user not authenticated');
     return false;
@@ -163,6 +177,7 @@ export async function getCategoriesFromFirestore(): Promise<CategoryItem[]> {
 }
 
 export async function saveCategoriesToFirestore(categories: CategoryItem[]): Promise<boolean> {
+  await ensureFirebaseAuth();
   if (!auth.currentUser) {
     console.warn('Skipping Firestore save categories: user not authenticated');
     return false;
@@ -211,6 +226,7 @@ export async function getProjectsFromFirestore(): Promise<Project[]> {
 }
 
 export async function saveProjectToFirestore(project: Project): Promise<boolean> {
+  await ensureFirebaseAuth();
   if (!auth.currentUser) {
     console.warn('Skipping Firestore save project: user not authenticated');
     return false;
@@ -228,6 +244,7 @@ export async function saveProjectToFirestore(project: Project): Promise<boolean>
 }
 
 export async function deleteProjectFromFirestore(projectId: string): Promise<boolean> {
+  await ensureFirebaseAuth();
   if (!auth.currentUser) {
     console.warn('Skipping Firestore delete project: user not authenticated');
     return false;
@@ -288,6 +305,7 @@ export async function getContactMessagesFromFirestore(): Promise<ContactMessage[
 }
 
 export async function deleteContactMessageFromFirestore(msgId: string): Promise<boolean> {
+  await ensureFirebaseAuth();
   if (!auth.currentUser) {
     console.warn('Skipping Firestore delete message: user not authenticated');
     return false;
@@ -303,6 +321,7 @@ export async function deleteContactMessageFromFirestore(msgId: string): Promise<
 }
 
 export async function markContactMessageReadInFirestore(msgId: string, read: boolean = true): Promise<boolean> {
+  await ensureFirebaseAuth();
   if (!auth.currentUser) {
     console.warn('Skipping Firestore update message: user not authenticated');
     return false;
@@ -344,6 +363,7 @@ export async function ensureMinimalSiteSettingsExist(
   const projects = await getProjectsFromFirestore();
 
   if (!settings || !settings.artistName) {
+    await ensureFirebaseAuth();
     if (auth.currentUser) {
       await saveSiteSettingsToFirestore(defaultSettings);
     }

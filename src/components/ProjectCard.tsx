@@ -86,11 +86,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
           </p>
         </div>
 
-        {/* Software Tags & Tech Specs Row */}
+        {/* Software Tags Row */}
         <div className={`pt-3 border-t flex items-center justify-between text-xs transition-colors ${
           darkMode ? 'border-white/[0.06] text-[#A9B0BB]' : 'border-[#E2E8F0] text-[#5E6673]'
         }`}>
-          <div className="flex flex-wrap gap-1.5 max-w-[70%]">
+          <div className="flex flex-wrap gap-1.5 w-full">
             {project.software.slice(0, 3).map((sw) => (
               <span
                 key={sw}
@@ -109,10 +109,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
               </span>
             )}
           </div>
-
-          <span className={`font-semibold text-xs ${darkMode ? 'text-[#D97706]' : 'text-[#F47A20]'}`}>
-            {project.specs.polyCount.split(' ')[0]}
-          </span>
         </div>
       </div>
     </motion.div>

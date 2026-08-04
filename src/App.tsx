@@ -190,26 +190,6 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('suraj_site_settings', JSON.stringify(siteSettings));
-  }, [siteSettings]);
-
-  useEffect(() => {
-    localStorage.setItem('suraj_portfolio_projects', JSON.stringify(projects));
-  }, [projects]);
-
-  useEffect(() => {
-    localStorage.setItem('suraj_portfolio_categories', JSON.stringify(categories));
-  }, [categories]);
-
-  useEffect(() => {
-    localStorage.setItem('suraj_portfolio_messages', JSON.stringify(messages));
-  }, [messages]);
-
-  useEffect(() => {
-    localStorage.setItem('suraj_user_state', JSON.stringify(userState));
-  }, [userState]);
-
   // Handlers
   const handleToggleTheme = () => {
     setDarkMode((prev) => !prev);
@@ -238,26 +218,28 @@ export default function App() {
     addToast('success', 'Resume Downloaded', `Downloaded ${siteSettings.resumeFileName || 'Artist Resume'}`);
   };
 
-  const handleAddProject = async (newProj: Project) => {
-    setProjects((prev) => [newProj, ...prev]);
-    addToast('success', 'Project Published', `"${newProj.title}" added to portfolio.`);
+  const handleAddProject = async (newProj: Project): Promise<boolean> => {
     const success = await saveProjectToFirestore(newProj);
-    if (!success) {
-      addToast('error', 'Firestore Save Failed', 'Could not sync new project to Cloud Firestore.');
+    if (success) {
+      addToast('success', 'Project Saved Successfully', `"${newProj.title}" is permanently stored in Cloud Firestore.`);
+      return true;
+    } else {
+      addToast('error', 'Firestore Save Failed', 'Could not save project to Cloud Firestore. Please try again.');
+      return false;
     }
   };
 
-  const handleUpdateProject = async (updatedProj: Project) => {
-    setProjects((prev) =>
-      prev.map((p) => (p.id === updatedProj.id ? updatedProj : p))
-    );
-    if (viewingProject && viewingProject.id === updatedProj.id) {
-      setViewingProject(updatedProj);
-    }
-    addToast('success', 'Project Updated', `"${updatedProj.title}" changes saved.`);
+  const handleUpdateProject = async (updatedProj: Project): Promise<boolean> => {
     const success = await saveProjectToFirestore(updatedProj);
-    if (!success) {
+    if (success) {
+      if (viewingProject && viewingProject.id === updatedProj.id) {
+        setViewingProject(updatedProj);
+      }
+      addToast('success', 'Project Saved Successfully', `"${updatedProj.title}" changes saved to Cloud Firestore.`);
+      return true;
+    } else {
       addToast('error', 'Firestore Save Failed', 'Could not sync project updates to Cloud Firestore.');
+      return false;
     }
   };
 
@@ -265,21 +247,20 @@ export default function App() {
     const target = projects.find((p) => p.id === id);
     if (!target) return;
     const updated = { ...target, featured: !target.featured };
-    setProjects((prev) =>
-      prev.map((p) => (p.id === id ? updated : p))
-    );
     await saveProjectToFirestore(updated);
   };
 
-  const handleDeleteProject = async (id: string) => {
-    setProjects((prev) => prev.filter((p) => p.id !== id));
-    if (viewingProject && viewingProject.id === id) {
-      setViewingProject(null);
-    }
-    addToast('info', 'Project Removed', 'Project has been deleted from portfolio.');
+  const handleDeleteProject = async (id: string): Promise<boolean> => {
     const success = await deleteProjectFromFirestore(id);
-    if (!success) {
+    if (success) {
+      if (viewingProject && viewingProject.id === id) {
+        setViewingProject(null);
+      }
+      addToast('info', 'Project Deleted Permanently', 'Project document removed from Cloud Firestore.');
+      return true;
+    } else {
       addToast('error', 'Firestore Delete Failed', 'Could not delete project from Cloud Firestore.');
+      return false;
     }
   };
 

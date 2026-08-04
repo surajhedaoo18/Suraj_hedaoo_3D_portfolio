@@ -20,14 +20,15 @@ import {
   CheckCircle2,
   Cpu,
   Search,
-  Tag
+  Tag,
+  RefreshCw
 } from 'lucide-react';
 import { Project, CategoryItem, ProjectMediaItem, PassType } from '../types';
 
 interface ProjectEditorModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (project: Project) => void;
+  onSave: (project: Project) => Promise<boolean | void> | boolean | void;
   editingProject: Project | null;
   categories: CategoryItem[];
   onShowToast?: (type: 'success' | 'error' | 'info', title: string, desc?: string) => void;
@@ -102,6 +103,7 @@ export const ProjectEditorModal: React.FC<ProjectEditorModalProps> = ({
   const [tagsInput, setTagsInput] = useState('');
   const [mapTypesInput, setMapTypesInput] = useState('');
   const [activeTabSection, setActiveTabSection] = useState<'all' | 'basic' | 'media'>('all');
+  const [isSaving, setIsSaving] = useState(false);
 
   // Prevent background page scrolling when modal is open
   useEffect(() => {
@@ -165,7 +167,7 @@ export const ProjectEditorModal: React.FC<ProjectEditorModalProps> = ({
   if (!isOpen) return null;
 
   // Form Submit Handler
-  const handleSubmit = (e: React.FormEvent, targetStatus?: 'published' | 'draft') => {
+  const handleSubmit = async (e: React.FormEvent, targetStatus?: 'published' | 'draft') => {
     e.preventDefault();
     if (!formData.title.trim()) {
       if (onShowToast) {
@@ -174,33 +176,42 @@ export const ProjectEditorModal: React.FC<ProjectEditorModalProps> = ({
       return;
     }
 
-    const matchedCat = categories.find((c) => c.slug === formData.category);
-    const categoryLabel = matchedCat ? matchedCat.name : formData.categoryLabel || 'Environment Art';
+    setIsSaving(true);
+    try {
+      const matchedCat = categories.find((c) => c.slug === formData.category);
+      const categoryLabel = matchedCat ? matchedCat.name : formData.categoryLabel || 'Environment Art';
 
-    const projectToSave: Project = {
-      ...formData,
-      status: targetStatus || formData.status || 'published',
-      slug: formData.slug.trim() || formData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      categoryLabel,
-      software: softwareInput
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      tags: tagsInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean),
-      specs: {
-        ...formData.specs,
-        mapTypes: mapTypesInput
+      const projectToSave: Project = {
+        ...formData,
+        status: targetStatus || formData.status || 'published',
+        slug: formData.slug.trim() || formData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        categoryLabel,
+        software: softwareInput
           .split(',')
-          .map((m) => m.trim())
+          .map((s) => s.trim())
           .filter(Boolean),
-      },
-    };
+        tags: tagsInput
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
+        specs: {
+          ...formData.specs,
+          mapTypes: mapTypesInput
+            .split(',')
+            .map((m) => m.trim())
+            .filter(Boolean),
+        },
+      };
 
-    onSave(projectToSave);
-    onClose();
+      const result = await onSave(projectToSave);
+      if (result !== false) {
+        onClose();
+      }
+    } catch (err) {
+      console.error('Save failed in modal:', err);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Media Gallery Handlers
@@ -703,7 +714,8 @@ export const ProjectEditorModal: React.FC<ProjectEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-mono text-xs uppercase transition-colors"
+              disabled={isSaving}
+              className="px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-mono text-xs uppercase transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
@@ -712,19 +724,21 @@ export const ProjectEditorModal: React.FC<ProjectEditorModalProps> = ({
               <button
                 type="button"
                 onClick={(e) => handleSubmit(e, 'draft')}
-                className="px-4 py-2.5 rounded-lg bg-[#1B2129] border border-white/10 hover:border-white/30 text-[#F6B73C] font-mono text-xs uppercase flex items-center gap-1.5 transition-all"
+                disabled={isSaving}
+                className="px-4 py-2.5 rounded-lg bg-[#1B2129] border border-white/10 hover:border-white/30 text-[#F6B73C] font-mono text-xs uppercase flex items-center gap-1.5 transition-all disabled:opacity-50"
               >
-                <Save className="w-3.5 h-3.5" />
+                {isSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 <span>Save Draft</span>
               </button>
 
               <button
                 type="button"
                 onClick={(e) => handleSubmit(e, 'published')}
-                className="px-6 py-2.5 rounded-lg bg-[#D97706] hover:bg-[#F6B73C] text-black font-mono font-bold text-xs uppercase flex items-center gap-2 shadow-xl hover:shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all"
+                disabled={isSaving}
+                className="px-6 py-2.5 rounded-lg bg-[#D97706] hover:bg-[#F6B73C] text-black font-mono font-bold text-xs uppercase flex items-center gap-2 shadow-xl hover:shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all disabled:opacity-50"
               >
-                <Check className="w-4 h-4" />
-                <span>Save & Publish Project</span>
+                {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                <span>{isSaving ? 'Saving to Firestore...' : 'Save & Publish Project'}</span>
               </button>
             </div>
           </div>
