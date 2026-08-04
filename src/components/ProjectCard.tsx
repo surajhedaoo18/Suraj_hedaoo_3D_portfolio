@@ -79,36 +79,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
             {project.title}
           </h3>
 
-          <p className={`text-xs line-clamp-2 leading-relaxed font-sans mb-4 transition-colors ${
+          <p className={`text-xs line-clamp-2 leading-relaxed font-sans transition-colors ${
             darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
           }`}>
             {project.shortDescription}
           </p>
-        </div>
-
-        {/* Software Tags Row */}
-        <div className={`pt-3 border-t flex items-center justify-between text-xs transition-colors ${
-          darkMode ? 'border-white/[0.06] text-[#A9B0BB]' : 'border-[#E2E8F0] text-[#5E6673]'
-        }`}>
-          <div className="flex flex-wrap gap-1.5 w-full">
-            {project.software.slice(0, 3).map((sw) => (
-              <span
-                key={sw}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
-                  darkMode ? 'bg-[#161B22] border-white/5 text-[#A9B0BB]' : 'bg-[#F5F7FA] border-[#E2E8F0] text-[#5E6673]'
-                }`}
-              >
-                {sw}
-              </span>
-            ))}
-            {project.software.length > 3 && (
-              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium ${
-                darkMode ? 'bg-[#161B22] text-[#D97706]' : 'bg-slate-100 text-[#F47A20]'
-              }`}>
-                +{project.software.length - 3}
-              </span>
-            )}
-          </div>
         </div>
       </div>
     </motion.div>
