@@ -14,7 +14,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  signInAnonymously,
   signOut,
   onAuthStateChanged,
   User
@@ -33,16 +32,9 @@ export const auth = getAuth(app);
 // Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();
 
-// Ensure Firebase Auth is signed in for admin write operations
+// Return current user if signed in (e.g. via Google), without attempting restricted anonymous sign-in
 export async function ensureFirebaseAuth(): Promise<User | null> {
-  if (auth.currentUser) return auth.currentUser;
-  try {
-    const userCred = await signInAnonymously(auth);
-    return userCred.user;
-  } catch (error) {
-    console.error('Failed to sign in anonymously to Firebase Auth:', error);
-    return null;
-  }
+  return auth.currentUser;
 }
 
 export enum OperationType {
@@ -126,11 +118,6 @@ export async function getSiteSettingsFromFirestore(): Promise<SiteSettings | nul
 }
 
 export async function saveSiteSettingsToFirestore(settings: SiteSettings): Promise<boolean> {
-  await ensureFirebaseAuth();
-  if (!auth.currentUser) {
-    console.warn('Skipping Firestore save site settings: user not authenticated');
-    return false;
-  }
   const path = `${SETTINGS_COLLECTION}/${GLOBAL_DOC_ID}`;
   try {
     const docRef = doc(db, SETTINGS_COLLECTION, GLOBAL_DOC_ID);
@@ -170,7 +157,10 @@ const CATEGORIES_COLLECTION = 'categories';
 export async function getCategoriesFromFirestore(): Promise<CategoryItem[]> {
   try {
     const querySnap = await getDocs(collection(db, CATEGORIES_COLLECTION));
-    return querySnap.docs.map(doc => doc.data() as CategoryItem);
+    return querySnap.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as CategoryItem));
   } catch (error) {
     console.warn('Fetching categories skipped or unauthenticated:', error);
     return [];
@@ -178,11 +168,6 @@ export async function getCategoriesFromFirestore(): Promise<CategoryItem[]> {
 }
 
 export async function saveCategoriesToFirestore(categories: CategoryItem[]): Promise<boolean> {
-  await ensureFirebaseAuth();
-  if (!auth.currentUser) {
-    console.warn('Skipping Firestore save categories: user not authenticated');
-    return false;
-  }
   try {
     for (const cat of categories) {
       const cleanCat = JSON.parse(JSON.stringify(cat));
@@ -227,7 +212,6 @@ export async function getProjectsFromFirestore(): Promise<Project[]> {
 }
 
 export async function saveProjectToFirestore(project: Project): Promise<boolean> {
-  await ensureFirebaseAuth();
   const path = `${PROJECTS_COLLECTION}/${project.id}`;
   try {
     const docRef = doc(db, PROJECTS_COLLECTION, project.id);
@@ -241,7 +225,6 @@ export async function saveProjectToFirestore(project: Project): Promise<boolean>
 }
 
 export async function deleteProjectFromFirestore(projectId: string): Promise<boolean> {
-  await ensureFirebaseAuth();
   const path = `${PROJECTS_COLLECTION}/${projectId}`;
   try {
     const docRef = doc(db, PROJECTS_COLLECTION, projectId);
@@ -298,11 +281,6 @@ export async function getContactMessagesFromFirestore(): Promise<ContactMessage[
 }
 
 export async function deleteContactMessageFromFirestore(msgId: string): Promise<boolean> {
-  await ensureFirebaseAuth();
-  if (!auth.currentUser) {
-    console.warn('Skipping Firestore delete message: user not authenticated');
-    return false;
-  }
   const path = `${MESSAGES_COLLECTION}/${msgId}`;
   try {
     await deleteDoc(doc(db, MESSAGES_COLLECTION, msgId));
@@ -314,11 +292,6 @@ export async function deleteContactMessageFromFirestore(msgId: string): Promise<
 }
 
 export async function markContactMessageReadInFirestore(msgId: string, read: boolean = true): Promise<boolean> {
-  await ensureFirebaseAuth();
-  if (!auth.currentUser) {
-    console.warn('Skipping Firestore update message: user not authenticated');
-    return false;
-  }
   const path = `${MESSAGES_COLLECTION}/${msgId}`;
   try {
     await setDoc(doc(db, MESSAGES_COLLECTION, msgId), { read }, { merge: true });
@@ -352,7 +325,6 @@ export async function ensureMinimalSiteSettingsExist(
   defaultSettings: SiteSettings,
   defaultCategories: CategoryItem[] = DEFAULT_CATEGORIES
 ): Promise<{ siteSettings: SiteSettings; categories: CategoryItem[]; projects: Project[] }> {
-  await ensureFirebaseAuth();
   let settings = await getSiteSettingsFromFirestore();
   let categories = await getCategoriesFromFirestore();
   const projects = await getProjectsFromFirestore();
@@ -362,8 +334,8 @@ export async function ensureMinimalSiteSettingsExist(
     settings = defaultSettings;
   }
 
+  // Ensure categories are loaded from Firestore without writing default category documents on refresh
   if (!categories || categories.length === 0) {
-    await saveCategoriesToFirestore(defaultCategories);
     categories = defaultCategories;
   }
 

@@ -239,86 +239,63 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
           </div>
         </div>
 
-        {/* Main Grid: Vertical Gallery (Left) & Technical Sidebar (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left / Main Column: ArtStation Vertical Stack Media Gallery */}
-          <div className="lg:col-span-8 space-y-8">
-            {/* Embedded YouTube / Cover Player (If Cinematic) */}
-            {(project.youtubeUrl || project.videoUrl) && (
-              <div className="rounded-xl overflow-hidden bg-black border border-white/10 shadow-2xl">
-                {project.youtubeUrl ? (
-                  <div className="relative aspect-video w-full">
-                    <iframe
-                      src={getYouTubeEmbedUrl(project.youtubeUrl)}
-                      title={project.title}
-                      className="w-full h-full border-0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : (
-                  <video
-                    src={project.videoUrl}
-                    controls
-                    className="w-full aspect-video object-cover"
+        {/* Main Column: Media Gallery & Overview */}
+        <div className="space-y-8 max-w-5xl mx-auto">
+          {/* Embedded YouTube / Cover Player (If Cinematic) */}
+          {(project.youtubeUrl || project.videoUrl) && (
+            <div className="rounded-xl overflow-hidden bg-black border border-white/10 shadow-2xl">
+              {project.youtubeUrl ? (
+                <div className="relative aspect-video w-full">
+                  <iframe
+                    src={getYouTubeEmbedUrl(project.youtubeUrl)}
+                    title={project.title}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
                   />
-                )}
-                <div className="p-3 bg-[#161B22] border-t border-white/5 flex items-center justify-between text-xs font-mono text-[#A9B0BB]">
-                  <span className="flex items-center gap-2">
-                    <Tv className="w-4 h-4 text-[#D97706]" />
-                    <span>Real-Time Motion Sequence / Video Breakdown</span>
-                  </span>
-                  {project.youtubeUrl && (
-                    <a
-                      href={project.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#F6B73C] hover:underline flex items-center gap-1"
-                    >
-                      <span>Watch on YouTube</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
                 </div>
-              </div>
-            )}
-
-            {/* Formatted Full Description */}
-            <div className={`p-6 sm:p-8 rounded-2xl border shadow-xl space-y-4 transition-colors duration-300 ${
-              darkMode ? 'bg-[#161B22] border-white/10' : 'bg-white border-[#E2E8F0]'
-            }`}>
-              <h3 className={`text-xs font-mono uppercase tracking-widest font-bold ${
-                darkMode ? 'text-[#D97706]' : 'text-[#F47A20]'
-              }`}>
-                PROJECT OVERVIEW & INTENT
-              </h3>
-              <div className={`text-sm leading-relaxed font-sans whitespace-pre-line ${
-                darkMode ? 'text-[#F5F7FA]/90' : 'text-[#151515]'
-              }`}>
-                {project.fullDescription}
-              </div>
-
-              {/* Artistic Breakdown Bullet Points */}
-              {project.artisticNotes && project.artisticNotes.length > 0 && (
-                <div className={`pt-4 border-t space-y-2 ${darkMode ? 'border-white/10' : 'border-[#E2E8F0]'}`}>
-                  <h4 className={`text-xs font-mono uppercase tracking-wider font-semibold ${
-                    darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
-                  }`}>
-                    Key Technical & Artistic Highlights:
-                  </h4>
-                  <ul className={`space-y-2 text-xs font-sans ${darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}`}>
-                    {project.artisticNotes.map((note, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${
-                          darkMode ? 'bg-[#D97706]' : 'bg-[#F47A20]'
-                        }`} />
-                        <span>{note}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              ) : (
+                <video
+                  src={project.videoUrl}
+                  controls
+                  className="w-full aspect-video object-cover"
+                />
               )}
+              <div className="p-3 bg-[#161B22] border-t border-white/5 flex items-center justify-between text-xs font-mono text-[#A9B0BB]">
+                <span className="flex items-center gap-2">
+                  <Tv className="w-4 h-4 text-[#D97706]" />
+                  <span>Real-Time Motion Sequence / Video Breakdown</span>
+                </span>
+                {project.youtubeUrl && (
+                  <a
+                    href={project.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#F6B73C] hover:underline flex items-center gap-1"
+                  >
+                    <span>Watch on YouTube</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
+          )}
+
+          {/* Formatted Full Description */}
+          <div className={`p-6 sm:p-8 rounded-2xl border shadow-xl space-y-4 transition-colors duration-300 ${
+            darkMode ? 'bg-[#161B22] border-white/10' : 'bg-white border-[#E2E8F0]'
+          }`}>
+            <h3 className={`text-xs font-mono uppercase tracking-widest font-bold ${
+              darkMode ? 'text-[#D97706]' : 'text-[#F47A20]'
+            }`}>
+              PROJECT OVERVIEW & INTENT
+            </h3>
+            <div className={`text-sm leading-relaxed font-sans whitespace-pre-line ${
+              darkMode ? 'text-[#F5F7FA]/90' : 'text-[#151515]'
+            }`}>
+              {project.fullDescription}
+            </div>
+          </div>
 
             {/* ARTSTATION VERTICAL GALLERY STACK */}
             <div className="space-y-6">
@@ -481,107 +458,6 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               </div>
             </div>
           </div>
-
-          {/* Right Column: Technical Specifications Sidebar */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className={`p-6 rounded-2xl border space-y-4 sticky top-24 shadow-2xl transition-colors duration-300 ${
-              darkMode ? 'bg-[#161B22] border-white/10' : 'bg-white border-[#E2E8F0]'
-            }`}>
-              <h3 className={`text-xs font-mono uppercase tracking-widest font-bold flex items-center justify-between border-b pb-3 ${
-                darkMode ? 'text-[#D97706] border-white/10' : 'text-[#F47A20] border-[#E2E8F0]'
-              }`}>
-                <span>AAA TECHNICAL SPECS</span>
-                <Box className="w-4 h-4" />
-              </h3>
-
-              <div className={`space-y-3 font-mono text-xs divide-y ${
-                darkMode ? 'divide-white/5' : 'divide-[#E2E8F0]'
-              }`}>
-                <div className="flex justify-between pt-1">
-                  <span className={darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}>Polygon Count:</span>
-                  <span className={`font-bold ${darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'}`}>{project.specs.polyCount}</span>
-                </div>
-                <div className="flex justify-between pt-2">
-                  <span className={darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}>Triangles:</span>
-                  <span className={darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'}>{project.specs.triangles}</span>
-                </div>
-                <div className="flex justify-between pt-2">
-                  <span className={darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}>Texel Density:</span>
-                  <span className={darkMode ? 'text-[#F6B73C]' : 'text-[#F47A20]'}>{project.specs.textureResolution}</span>
-                </div>
-                <div className="flex justify-between pt-2">
-                  <span className={darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}>Render Engine:</span>
-                  <span className={darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'}>{project.specs.renderEngine}</span>
-                </div>
-                <div className="flex justify-between pt-2">
-                  <span className={darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}>Target Pipeline:</span>
-                  <span className={`text-right ${darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'}`}>{project.specs.targetPipeline}</span>
-                </div>
-              </div>
-
-              {/* Baked Texture Maps List */}
-              <div className={`pt-3 border-t ${darkMode ? 'border-white/10' : 'border-[#E2E8F0]'}`}>
-                <span className={`block text-[10px] font-mono uppercase mb-2 ${
-                  darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
-                }`}>
-                  MAP TYPES BAKED & INCLUDED:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.specs.mapTypes.map((map) => (
-                    <span
-                      key={map}
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
-                        darkMode
-                          ? 'bg-[#0E1014] text-[#A9B0BB] border-white/5'
-                          : 'bg-[#F5F7FA] text-[#5E6673] border-[#E2E8F0]'
-                      }`}
-                    >
-                      {map}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Prev / Next Project Buttons */}
-              <div className={`pt-6 border-t space-y-3 ${darkMode ? 'border-white/10' : 'border-[#E2E8F0]'}`}>
-                <span className={`block text-[10px] font-mono uppercase ${
-                  darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
-                }`}>
-                  PROJECT NAVIGATION:
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                  {prevProject ? (
-                    <button
-                      onClick={() => onSelectProject(prevProject)}
-                      className={`p-2.5 rounded-lg border transition-all text-left truncate flex items-center gap-1 ${
-                        darkMode
-                          ? 'bg-[#0E1014] border-white/10 hover:border-[#D97706] text-[#A9B0BB] hover:text-[#F6B73C]'
-                          : 'bg-[#F5F7FA] border-[#E2E8F0] hover:border-[#F47A20] text-[#5E6673] hover:text-[#F47A20]'
-                      }`}
-                    >
-                      <ChevronLeft className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{prevProject.title}</span>
-                    </button>
-                  ) : <div />}
-
-                  {nextProject && (
-                    <button
-                      onClick={() => onSelectProject(nextProject)}
-                      className={`p-2.5 rounded-lg border transition-all text-right truncate flex items-center justify-end gap-1 ml-auto ${
-                        darkMode
-                          ? 'bg-[#0E1014] border-white/10 hover:border-[#D97706] text-[#A9B0BB] hover:text-[#F6B73C]'
-                          : 'bg-[#F5F7FA] border-[#E2E8F0] hover:border-[#F47A20] text-[#5E6673] hover:text-[#F47A20]'
-                      }`}
-                    >
-                      <span className="truncate">{nextProject.title}</span>
-                      <ChevronRight className="w-4 h-4 shrink-0" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* Related Projects Section */}
         {relatedProjects.length > 0 && (
