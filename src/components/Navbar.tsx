@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, Lock, Menu, X, Sun, Moon, Sparkles, Send } from 'lucide-react';
+import { Shield, Lock, Menu, X, Sun, Moon, Send, ChevronRight, LogOut } from 'lucide-react';
 import { UserState, SiteSettings } from '../types';
 import { Logo } from './Logo';
 
@@ -35,6 +35,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Prevent background scrolling when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   const navItems = [
     { id: 'home', label: 'Home' },
@@ -169,22 +181,22 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Menu Controls */}
-        <div className="md:hidden flex items-center gap-1.5">
+        <div className="md:hidden flex items-center gap-2">
           <button
             onClick={onToggleTheme}
-            className={`p-2.5 rounded-lg border transition-all active:scale-95 ${
+            className={`p-2.5 rounded-xl border transition-all active:scale-95 ${
               darkMode
                 ? 'bg-[#1B2129] border-white/10 text-[#F6B73C]'
                 : 'bg-slate-100 border-slate-300 text-slate-800'
             }`}
             aria-label="Toggle Theme"
           >
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {darkMode ? <Sun className="w-4 h-4 text-[#F6B73C]" /> : <Moon className="w-4 h-4" />}
           </button>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`p-2.5 rounded-lg border focus:outline-none active:scale-95 transition-all ${
+            className={`p-2.5 rounded-xl border focus:outline-none active:scale-95 transition-all ${
               darkMode
                 ? 'bg-[#1B2129] border-white/10 text-[#F5F7FA]'
                 : 'bg-slate-100 border-slate-300 text-slate-900'
@@ -196,73 +208,117 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Backdrop & Navigation Overlay Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className={`md:hidden border-b px-4 py-5 space-y-4 backdrop-blur-xl ${
-              darkMode
-                ? 'bg-[#0E1014]/98 border-white/10'
-                : 'bg-white/98 border-slate-200 shadow-2xl'
-            }`}
-          >
-            <div className="flex flex-col space-y-1.5">
-              {navItems.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleNavClick(item.id)}
-                    className={`text-left px-4 py-3 text-xs font-mono tracking-widest uppercase rounded-lg transition-all flex items-center justify-between ${
-                      isActive
-                        ? darkMode
-                          ? 'bg-[#D97706] text-black font-bold shadow-md'
-                          : 'bg-[#F47A20] text-white font-bold shadow-md'
-                        : darkMode
-                        ? 'text-[#A9B0BB] hover:text-[#F5F7FA] hover:bg-white/5'
-                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {isActive && (
-                      <span className={`w-2 h-2 rounded-full ${darkMode ? 'bg-black' : 'bg-white'}`} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+          <>
+            {/* Backdrop to close menu when clicking outside */}
+            <motion.div
+              key="mobile-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+            />
 
-            <div className="pt-3 border-t border-white/10 flex flex-col space-y-2.5">
-              {userState.isLoggedIn ? (
+            {/* Premium Mobile Menu Panel */}
+            <motion.div
+              key="mobile-panel"
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className={`md:hidden absolute top-full left-3 right-3 z-50 mt-2 p-4 sm:p-5 rounded-2xl border shadow-2xl overflow-hidden backdrop-blur-2xl ${
+                darkMode
+                  ? 'bg-[#11141A]/95 border-white/15 text-[#F5F7FA] shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
+                  : 'bg-white/98 border-slate-200 text-slate-900 shadow-2xl'
+              }`}
+            >
+              {/* Menu Items List */}
+              <div className="flex flex-col space-y-2">
+                {navItems.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleNavClick(item.id)}
+                      className={`w-full min-h-[48px] px-4 py-3 rounded-xl text-xs font-mono font-semibold tracking-widest uppercase transition-all flex items-center justify-between active:scale-[0.98] ${
+                        isActive
+                          ? darkMode
+                            ? 'bg-[#D97706] text-black font-extrabold shadow-lg shadow-[#D97706]/20'
+                            : 'bg-[#F47A20] text-white font-extrabold shadow-lg shadow-[#F47A20]/20'
+                          : darkMode
+                          ? 'text-[#A9B0BB] hover:text-[#F5F7FA] hover:bg-white/5 active:bg-white/10'
+                          : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight
+                        className={`w-4 h-4 transition-transform ${
+                          isActive ? 'rotate-90 text-black' : 'opacity-40'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+
+                {/* Hire Me CTA Button in Mobile Menu */}
                 <button
-                  onClick={() => handleNavClick('cms')}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-lg text-xs font-mono font-bold bg-[#D97706] text-black shadow-md"
-                >
-                  <Shield className="w-4 h-4" />
-                  <span>CMS Dashboard</span>
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenLogin();
-                  }}
-                  className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg text-xs font-mono border ${
+                  onClick={() => handleNavClick('contact')}
+                  className={`w-full min-h-[48px] mt-2 px-4 py-3 rounded-xl text-xs font-bold font-sans tracking-wider uppercase transition-all flex items-center justify-center gap-2 active:scale-[0.98] shadow-lg ${
                     darkMode
-                      ? 'text-[#F5F7FA] bg-[#1B2129] border-white/10'
-                      : 'text-slate-900 bg-slate-100 border-slate-300'
+                      ? 'bg-[#D97706] text-black hover:bg-[#F6B73C] shadow-[#D97706]/20'
+                      : 'bg-[#F47A20] text-white hover:bg-[#e06912] shadow-[#F47A20]/20'
                   }`}
                 >
-                  <Lock className="w-4 h-4 text-[#D97706]" />
-                  <span>Login / Admin CMS</span>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Hire Me</span>
                 </button>
-              )}
-            </div>
-          </motion.div>
+              </div>
+
+              {/* CMS Dashboard / Admin Section */}
+              <div className="mt-4 pt-3.5 border-t border-white/10">
+                {userState.isLoggedIn ? (
+                  <div className="flex flex-col space-y-2">
+                    <button
+                      onClick={() => handleNavClick('cms')}
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl text-xs font-mono font-bold border transition-all flex items-center justify-center gap-2 bg-[#D97706] text-black border-[#D97706] active:scale-[0.98] shadow-md"
+                    >
+                      <Shield className="w-4 h-4" />
+                      <span>CMS Dashboard</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onLogout();
+                      }}
+                      className="w-full min-h-[40px] px-4 py-2 text-xs font-mono text-[#A9B0BB] hover:text-red-400 flex items-center justify-center gap-2 active:scale-[0.98]"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenLogin();
+                    }}
+                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-mono border transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
+                      darkMode
+                        ? 'text-[#A9B0BB] hover:text-[#F5F7FA] bg-[#1B2129]/80 border-white/10 hover:border-white/20'
+                        : 'text-slate-700 hover:text-slate-900 bg-slate-100 border-slate-200'
+                    }`}
+                  >
+                    <Lock className={`w-3.5 h-3.5 ${darkMode ? 'text-[#D97706]' : 'text-[#F47A20]'}`} />
+                    <span>Login / Admin CMS</span>
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

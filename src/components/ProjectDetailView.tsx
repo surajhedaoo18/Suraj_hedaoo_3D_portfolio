@@ -169,12 +169,12 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
     }`}>
       <div className="max-w-6xl mx-auto">
         {/* Back Navigation & Breadcrumb */}
-        <div className={`flex items-center justify-between mb-8 pb-4 border-b ${
+        <div className={`flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8 pb-4 border-b ${
           darkMode ? 'border-white/10' : 'border-[#E2E8F0]'
         }`}>
           <button
             onClick={onBack}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-mono font-bold uppercase transition-all ${
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl border text-xs font-mono font-bold uppercase transition-all active:scale-95 ${
               darkMode
                 ? 'bg-[#161B22] border-white/10 hover:border-[#D97706] text-[#A9B0BB] hover:text-[#F5F7FA]'
                 : 'bg-white border-[#E2E8F0] hover:border-[#F47A20] text-[#5E6673] hover:text-[#151515]'
@@ -184,10 +184,10 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             <span>Back to Portfolio</span>
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={handleToggleLike}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[48px] rounded-xl border text-xs font-mono transition-all active:scale-95 ${
                 hasLiked
                   ? 'bg-red-500/20 border-red-500 text-red-400 font-bold'
                   : darkMode
@@ -195,27 +195,28 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                     : 'bg-white border-[#E2E8F0] text-[#5E6673] hover:text-[#151515]'
               }`}
             >
-              <Heart className={`w-3.5 h-3.5 ${hasLiked ? 'fill-red-400 text-red-400' : ''}`} />
+              <Heart className={`w-4 h-4 ${hasLiked ? 'fill-red-400 text-red-400' : ''}`} />
               <span>{likes}</span>
             </button>
 
             <button
               onClick={handleCopyLink}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all relative ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[48px] rounded-xl border text-xs font-mono transition-all relative active:scale-95 ${
                 darkMode
                   ? 'bg-[#161B22] border-white/10 text-[#A9B0BB] hover:text-white'
                   : 'bg-white border-[#E2E8F0] text-[#5E6673] hover:text-[#151515]'
               }`}
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-[#16C784]" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? 'Link Copied!' : 'Share'}</span>
+              {copiedLink ? <Check className="w-4 h-4 text-[#16C784]" /> : <Share2 className="w-4 h-4" />}
+              <span>{copiedLink ? 'Copied!' : 'Share'}</span>
             </button>
           </div>
         </div>
 
         {/* Project Header Banner */}
-        <div className="mb-10">
-          <div className="flex flex-wrap items-center gap-3 mb-3">
+        <div className="mb-8 sm:mb-10 text-center sm:text-left flex flex-col items-center sm:items-start">
+          {/* 1. Category Badge */}
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
             <span className={`px-3 py-1 rounded-md border text-xs font-mono font-bold uppercase tracking-wider ${
               darkMode
                 ? 'bg-[#D97706]/20 border-[#D97706]/40 text-[#F6B73C]'
@@ -223,14 +224,8 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             }`}>
               {project.categoryLabel}
             </span>
-            <span className={`text-xs font-mono flex items-center gap-1.5 ${
-              darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
-            }`}>
-              <Calendar className={`w-3.5 h-3.5 ${darkMode ? 'text-[#D97706]' : 'text-[#F47A20]'}`} />
-              {project.date}
-            </span>
             {project.featured && (
-              <span className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 ${
+              <span className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 ${
                 darkMode ? 'bg-[#D97706] text-black' : 'bg-[#F47A20] text-white'
               }`}>
                 <Sparkles className="w-3 h-3" />
@@ -239,23 +234,28 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             )}
           </div>
 
-          <h1 className={`text-3xl sm:text-4xl md:text-5xl font-extrabold font-sans tracking-tight mb-4 ${
+          {/* 2. Project Title */}
+          <h1 className={`text-2xl min-[375px]:text-3xl sm:text-4xl md:text-5xl font-extrabold font-sans tracking-tight mb-3 line-clamp-2 max-w-full ${
             darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'
           }`}>
             {project.title}
           </h1>
 
-          <p className={`text-base sm:text-lg font-sans leading-relaxed max-w-4xl ${
-            darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
-          }`}>
-            {project.shortDescription}
-          </p>
+          {/* 3. Date */}
+          <div className="mb-4">
+            <span className={`text-xs font-mono flex items-center justify-center sm:justify-start gap-1.5 ${
+              darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
+            }`}>
+              <Calendar className={`w-3.5 h-3.5 ${darkMode ? 'text-[#D97706]' : 'text-[#F47A20]'}`} />
+              {project.date}
+            </span>
+          </div>
 
-          {/* Software Used Tags */}
-          <div className={`mt-6 flex flex-wrap items-center gap-2 pt-4 border-t ${
+          {/* 4. Software Stack */}
+          <div className={`w-full flex flex-wrap items-center justify-center sm:justify-start gap-2 py-3 border-y sm:border-y-0 sm:border-t ${
             darkMode ? 'border-white/5' : 'border-[#E2E8F0]'
           }`}>
-            <span className={`text-xs font-mono uppercase mr-2 ${
+            <span className={`text-xs font-mono uppercase mr-1 ${
               darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
             }`}>Software Stack:</span>
             {project.software.map((sw) => (
@@ -269,6 +269,13 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               </span>
             ))}
           </div>
+
+          {/* 5. Project Overview (Short Description) */}
+          <p className={`text-sm sm:text-base font-sans leading-relaxed max-w-4xl mt-4 text-center sm:text-left ${
+            darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
+          }`}>
+            {project.shortDescription}
+          </p>
         </div>
 
         {/* Main Column: Media Gallery & Overview */}
@@ -454,7 +461,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             )}
 
             {/* Social Share Controls */}
-            <div className={`p-6 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            <div className={`p-5 sm:p-6 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left ${
               darkMode ? 'bg-[#161B22] border-white/10' : 'bg-white border-[#E2E8F0]'
             }`}>
               <div>
@@ -463,19 +470,19 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                 }`}>
                   SHARE THIS PRODUCTION ARTWORK
                 </h4>
-                <p className={`text-xs font-sans mt-0.5 ${darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}`}>
+                <p className={`text-xs font-sans mt-1 ${darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}`}>
                   Direct share for recruitment evaluations and art directors.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="w-full sm:w-auto">
                 <button
                   onClick={handleCopyLink}
-                  className={`px-3.5 py-2.5 rounded-lg font-mono font-bold text-xs uppercase flex items-center gap-1.5 transition-all active:scale-95 shadow-sm ${
+                  className={`w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl font-mono font-bold text-xs uppercase flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md ${
                     darkMode ? 'bg-[#D97706] text-black hover:bg-[#F6B73C]' : 'bg-[#F47A20] text-white hover:bg-[#e06912]'
                   }`}
                 >
-                  {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copiedLink ? <Check className="w-4 h-4 text-[#16C784]" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
                 </button>
               </div>
@@ -523,13 +530,14 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             className="fixed inset-0 z-[10000] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4"
           >
             {/* Lightbox Header */}
-            <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 text-xs font-mono">
-              <span className="text-[#F6B73C]">
+            <div className="flex items-center justify-between px-2 sm:px-4 py-2 border-b border-white/10 text-xs font-mono">
+              <span className="text-[#F6B73C] truncate max-w-[80%]">
                 {lightboxIndex + 1} / {galleryItems.length} — {galleryItems[lightboxIndex]?.caption || project.title}
               </span>
               <button
                 onClick={() => setLightboxIndex(null)}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className="p-3 min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors active:scale-95"
+                aria-label="Close Lightbox"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -543,7 +551,8 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                     prev !== null && prev > 0 ? prev - 1 : galleryItems.length - 1
                   )
                 }
-                className="absolute left-4 p-3 rounded-full bg-black/60 hover:bg-[#D97706] text-white hover:text-black transition-all z-20 border border-white/10"
+                className="absolute left-2 sm:left-4 p-3 min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-black/70 hover:bg-[#D97706] text-white hover:text-black transition-all z-20 border border-white/10 active:scale-95"
+                aria-label="Previous Image"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -584,7 +593,8 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                     prev !== null && prev < galleryItems.length - 1 ? prev + 1 : 0
                   )
                 }
-                className="absolute right-4 p-3 rounded-full bg-black/60 hover:bg-[#D97706] text-white hover:text-black transition-all z-20 border border-white/10"
+                className="absolute right-2 sm:right-4 p-3 min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-black/70 hover:bg-[#D97706] text-white hover:text-black transition-all z-20 border border-white/10 active:scale-95"
+                aria-label="Next Image"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
