@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "siteSettings": {
+      "title": "Site Settings",
+      "description": "Global website metadata, bio, resume link, and social channels",
+      "type": "object",
+      "properties": {
+        "artistName": { "type": "string" },
+        "professionalTitle": { "type": "string" },
+        "status": { "type": "string" },
+        "education": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "artistPhotoUrl": { "type": "string" },
+        "resumeUrl": { "type": "string" },
+        "resumeFileName": { "type": "string" },
+        "resumeContentText": { "type": "string" },
+        "bioShort": { "type": "string" },
+        "bioFull": { "type": "string" },
+        "careerGoal": { "type": "string" }
+      }
+    },
+    "contactMessage": {
+      "title": "Contact Message",
+      "description": "Inbound recruiter or client messages from contact form",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "company": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "read": { "type": "boolean" }
+      },
+      "required": ["name", "email", "message"]
+    },
+    "project": {
+      "title": "Portfolio Project",
+      "description": "3D Environment and Unreal Engine portfolio showcase project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryLabel": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "fullDescription": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "youtubeUrl": { "type": "string" },
+        "software": { "type": "array" },
+        "tags": { "type": "array" },
+        "date": { "type": "string" },
+        "viewsCount": { "type": "number" },
+        "likesCount": { "type": "number" }
+      },
+      "required": ["title", "category"]
+    },
+    "categoryItem": {
+      "title": "Category Item",
+      "description": "Portfolio category classification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "slug": { "type": "string" },
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "slug", "name"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/siteSettings" },
+      "description": "Global website settings and profile information"
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/contactMessage" },
+      "description": "Inbound recruiter contact form submissions"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/project" },
+      "description": "Portfolio projects published by artist"
+    },
+    "/categories/{catId}": {
+      "schema": { "$ref": "#/entities/categoryItem" },
+      "description": "Portfolio artwork categories"
+    }
+  }
+}
