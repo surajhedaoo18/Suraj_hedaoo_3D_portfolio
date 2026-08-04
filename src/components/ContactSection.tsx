@@ -114,12 +114,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   };
 
   return (
-    <section id="contact" className={`py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10 border-t transition-colors duration-300 ${
+    <section id="contact" className={`py-12 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10 border-t transition-colors duration-300 ${
       darkMode ? 'border-white/[0.08]' : 'border-[#E2E8F0]'
     }`}>
       {/* Page Header */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide mb-4 border transition-colors duration-300 ${
+      <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+        <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide mb-3 sm:mb-4 border transition-colors duration-300 ${
           darkMode
             ? 'bg-[#D97706]/10 border-[#D97706]/20 text-[#F6B73C]'
             : 'bg-[#F47A20]/10 border-[#F47A20]/20 text-[#F47A20]'
@@ -127,12 +127,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           <Mail className="w-3.5 h-3.5" />
           <span>Direct Contact</span>
         </div>
-        <h1 className={`text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight transition-colors duration-300 ${
+        <h1 className={`text-2.5xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight transition-colors duration-300 ${
           darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'
         }`}>
           Let's Create Something Amazing Together
         </h1>
-        <p className={`text-xs sm:text-sm font-sans mt-3 max-w-2xl mx-auto leading-relaxed transition-colors duration-300 ${
+        <p className={`text-sm sm:text-sm font-sans mt-2.5 sm:mt-3 max-w-2xl mx-auto leading-relaxed transition-colors duration-300 ${
           darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
         }`}>
           Interested in collaborating on game environments, discussing studio roles, or reviewing technical breakdowns? Reach out directly or send a message below.

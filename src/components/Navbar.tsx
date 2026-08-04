@@ -59,12 +59,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
           ? darkMode
-            ? 'bg-[#0E1014]/90 backdrop-blur-md border-b border-white/[0.08] shadow-2xl py-3.5'
-            : 'bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-md py-3.5'
-          : 'bg-transparent py-5'
+            ? 'bg-[#0E1014]/90 backdrop-blur-md border-b border-white/[0.08] shadow-2xl py-2.5 sm:py-3.5'
+            : 'bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-md py-2.5 sm:py-3.5'
+          : 'bg-transparent py-3 sm:py-5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Logo */}
         <button
           onClick={() => handleNavClick('home')}
@@ -169,10 +169,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Menu Controls */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="md:hidden flex items-center gap-1.5">
           <button
             onClick={onToggleTheme}
-            className={`p-2 rounded-lg border transition-all ${
+            className={`p-2.5 rounded-lg border transition-all active:scale-95 ${
               darkMode
                 ? 'bg-[#1B2129] border-white/10 text-[#F6B73C]'
                 : 'bg-slate-100 border-slate-300 text-slate-800'
@@ -184,10 +184,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`p-2 focus:outline-none ${darkMode ? 'text-[#F5F7FA]' : 'text-slate-900'}`}
+            className={`p-2.5 rounded-lg border focus:outline-none active:scale-95 transition-all ${
+              darkMode
+                ? 'bg-[#1B2129] border-white/10 text-[#F5F7FA]'
+                : 'bg-slate-100 border-slate-300 text-slate-900'
+            }`}
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
@@ -199,35 +203,44 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className={`md:hidden border-b px-4 py-6 space-y-4 backdrop-blur-xl ${
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            className={`md:hidden border-b px-4 py-5 space-y-4 backdrop-blur-xl ${
               darkMode
-                ? 'bg-[#0E1014]/95 border-white/10'
-                : 'bg-white/95 border-slate-200 shadow-2xl'
+                ? 'bg-[#0E1014]/98 border-white/10'
+                : 'bg-white/98 border-slate-200 shadow-2xl'
             }`}
           >
-            <div className="flex flex-col space-y-2">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  className={`text-left px-4 py-2.5 text-xs font-mono tracking-widest uppercase rounded-md transition-all ${
-                    activeSection === item.id
-                      ? 'bg-[#D97706] text-black font-bold'
-                      : darkMode
-                      ? 'text-[#A9B0BB] hover:text-[#F5F7FA] hover:bg-white/5'
-                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="flex flex-col space-y-1.5">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`text-left px-4 py-3 text-xs font-mono tracking-widest uppercase rounded-lg transition-all flex items-center justify-between ${
+                      isActive
+                        ? darkMode
+                          ? 'bg-[#D97706] text-black font-bold shadow-md'
+                          : 'bg-[#F47A20] text-white font-bold shadow-md'
+                        : darkMode
+                        ? 'text-[#A9B0BB] hover:text-[#F5F7FA] hover:bg-white/5'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span className={`w-2 h-2 rounded-full ${darkMode ? 'bg-black' : 'bg-white'}`} />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="pt-4 border-t border-white/10 flex flex-col space-y-3">
+            <div className="pt-3 border-t border-white/10 flex flex-col space-y-2.5">
               {userState.isLoggedIn ? (
                 <button
                   onClick={() => handleNavClick('cms')}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-md text-xs font-mono font-bold bg-[#D97706] text-black"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-lg text-xs font-mono font-bold bg-[#D97706] text-black shadow-md"
                 >
                   <Shield className="w-4 h-4" />
                   <span>CMS Dashboard</span>
@@ -238,7 +251,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     onOpenLogin();
                   }}
-                  className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-md text-xs font-mono border ${
+                  className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg text-xs font-mono border ${
                     darkMode
                       ? 'text-[#F5F7FA] bg-[#1B2129] border-white/10'
                       : 'text-slate-900 bg-slate-100 border-slate-300'

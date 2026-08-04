@@ -17,7 +17,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: (index % 6) * 0.08 }}
-      className={`group relative border rounded-2xl overflow-hidden transition-all duration-300 flex flex-col cursor-pointer transform hover:-translate-y-1 ${
+      className={`group relative border rounded-2xl overflow-hidden transition-all duration-300 flex flex-col cursor-pointer transform active:scale-[0.98] sm:hover:-translate-y-1 w-full ${
         darkMode
           ? 'bg-[#1B2129]/90 border-white/10 hover:border-white/20 shadow-lg hover:shadow-2xl'
           : 'bg-white border-[#E2E8F0] hover:border-[#F47A20]/40 shadow-md hover:shadow-xl'
@@ -39,7 +39,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
         }`} />
 
         {/* Category Badge */}
-        <div className={`absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-medium backdrop-blur-md border ${
+        <div className={`absolute top-2.5 left-2.5 sm:top-3 sm:left-3 px-2.5 py-1 rounded-lg text-xs font-medium backdrop-blur-md border ${
           darkMode
             ? 'bg-black/60 border-white/10 text-[#F6B73C]'
             : 'bg-white/90 border-[#E2E8F0] text-[#F47A20] font-semibold'
@@ -49,7 +49,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
 
         {/* Featured Tag */}
         {project.featured && (
-          <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm ${
+          <div className={`absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm ${
             darkMode ? 'bg-[#D97706] text-black' : 'bg-[#F47A20] text-white'
           }`}>
             <Sparkles className="w-3 h-3" />
@@ -71,9 +71,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onSelect, ind
       </div>
 
       {/* Card Content */}
-      <div className="p-5 flex-1 flex flex-col justify-between">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
-          <h3 className={`text-lg font-bold font-heading transition-colors mb-2 line-clamp-1 ${
+          <h3 className={`text-base sm:text-lg font-bold font-heading transition-colors mb-1.5 sm:mb-2 line-clamp-1 ${
             darkMode ? 'text-[#F5F7FA] group-hover:text-[#F6B73C]' : 'text-[#151515] group-hover:text-[#F47A20]'
           }`}>
             {project.title}

@@ -39,12 +39,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   }, [siteSettings.artistPhotoUrl]);
 
   return (
-    <section id="about" className={`py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10 border-t transition-colors duration-300 ${
+    <section id="about" className={`py-12 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10 border-t transition-colors duration-300 ${
       darkMode ? 'border-white/[0.08]' : 'border-[#E2E8F0]'
     }`}>
       {/* 1. ABOUT HERO */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide mb-4 border transition-colors duration-300 ${
+      <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+        <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide mb-3 sm:mb-4 border transition-colors duration-300 ${
           darkMode
             ? 'bg-[#D97706]/10 border-[#D97706]/20 text-[#F6B73C]'
             : 'bg-[#F47A20]/10 border-[#F47A20]/20 text-[#F47A20]'
@@ -52,12 +52,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           <User className="w-3.5 h-3.5" />
           <span>Artist Profile</span>
         </div>
-        <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight font-heading transition-colors duration-300 ${
+        <h1 className={`text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight font-heading transition-colors duration-300 ${
           darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'
         }`}>
           About Me
         </h1>
-        <p className={`text-sm sm:text-base font-sans mt-3 leading-relaxed transition-colors duration-300 ${
+        <p className={`text-sm sm:text-base font-sans mt-2 sm:mt-3 leading-relaxed transition-colors duration-300 ${
           darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'
         }`}>
           Focused Environment & Unreal Engine Artist dedicated to real-time artwork quality and technical precision.
@@ -65,7 +65,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
       </div>
 
       {/* 2. PROFESSIONAL BIO & PHOTO CARD LAYOUT */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-12 sm:mb-20">
         {/* Left Side: Photo Card with ONLY Portrait Photograph and 2 Buttons */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -113,14 +113,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={onDownloadResume}
-                className="group flex-1 py-3 px-4 rounded-xl bg-[#16C784] hover:bg-[#12A16A] text-white font-semibold text-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 shadow-sm"
+                className="group flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-[#16C784] hover:bg-[#12A16A] text-white font-semibold text-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 shadow-sm"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Resume</span>
               </button>
               <button
                 onClick={onContactClick}
-                className={`group flex-1 py-3 px-4 rounded-xl font-semibold text-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 shadow-sm ${
+                className={`group flex-1 min-h-[44px] py-3 px-4 rounded-xl font-semibold text-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 shadow-sm ${
                   darkMode ? 'bg-[#D97706] hover:bg-[#F6B73C] text-black' : 'bg-[#F47A20] hover:bg-[#e06912] text-white'
                 }`}
               >
