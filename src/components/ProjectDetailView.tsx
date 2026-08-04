@@ -20,10 +20,7 @@ import {
   Heart,
   Box,
   Cpu,
-  Tv,
-  Linkedin,
-  Twitter,
-  Facebook
+  Tv
 } from 'lucide-react';
 import { Project, ProjectMediaItem } from '../types';
 import { ProjectCard } from './ProjectCard';
@@ -472,36 +469,10 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <a
-                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`p-2.5 rounded-lg border transition-all ${
-                    darkMode
-                      ? 'bg-[#0E1014] border-white/10 text-[#A9B0BB] hover:text-[#0077B5] hover:border-[#0077B5]'
-                      : 'bg-[#F5F7FA] border-[#E2E8F0] text-[#5E6673] hover:text-[#0077B5] hover:border-[#0077B5]'
-                  }`}
-                  title="Share on LinkedIn"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-                <a
-                  href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(project.title)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`p-2.5 rounded-lg border transition-all ${
-                    darkMode
-                      ? 'bg-[#0E1014] border-white/10 text-[#A9B0BB] hover:text-[#1DA1F2] hover:border-[#1DA1F2]'
-                      : 'bg-[#F5F7FA] border-[#E2E8F0] text-[#5E6673] hover:text-[#1DA1F2] hover:border-[#1DA1F2]'
-                  }`}
-                  title="Share on X / Twitter"
-                >
-                  <Twitter className="w-4 h-4" />
-                </a>
                 <button
                   onClick={handleCopyLink}
-                  className={`px-3 py-2 rounded-lg font-mono font-bold text-xs uppercase flex items-center gap-1.5 ${
-                    darkMode ? 'bg-[#D97706] text-black' : 'bg-[#F47A20] text-white'
+                  className={`px-3.5 py-2.5 rounded-lg font-mono font-bold text-xs uppercase flex items-center gap-1.5 transition-all active:scale-95 shadow-sm ${
+                    darkMode ? 'bg-[#D97706] text-black hover:bg-[#F6B73C]' : 'bg-[#F47A20] text-white hover:bg-[#e06912]'
                   }`}
                 >
                   {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
