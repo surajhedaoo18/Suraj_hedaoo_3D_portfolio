@@ -21,6 +21,7 @@ import {
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { SiteSettings, ContactMessage, Project, CategoryItem } from '../types';
+import { DEFAULT_CATEGORIES } from '../data/portfolioData';
 
 // Initialize Firebase App
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
@@ -199,8 +200,8 @@ export function subscribeToCategories(callback: (categories: CategoryItem[]) => 
     return onSnapshot(
       collection(db, CATEGORIES_COLLECTION),
       (snapshot) => {
-        const cats = snapshot.docs.map(doc => doc.data() as CategoryItem);
-        if (cats.length > 0) callback(cats);
+        const cats = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CategoryItem));
+        callback(cats);
       },
       (error) => {
         console.warn('Realtime categories subscription warning:', error.message);
@@ -218,7 +219,7 @@ const PROJECTS_COLLECTION = 'projects';
 export async function getProjectsFromFirestore(): Promise<Project[]> {
   try {
     const querySnap = await getDocs(collection(db, PROJECTS_COLLECTION));
-    return querySnap.docs.map(doc => doc.data() as Project);
+    return querySnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
   } catch (error) {
     console.warn('Fetching projects skipped or unauthenticated:', error);
     return [];
@@ -227,10 +228,6 @@ export async function getProjectsFromFirestore(): Promise<Project[]> {
 
 export async function saveProjectToFirestore(project: Project): Promise<boolean> {
   await ensureFirebaseAuth();
-  if (!auth.currentUser) {
-    console.warn('Skipping Firestore save project: user not authenticated');
-    return false;
-  }
   const path = `${PROJECTS_COLLECTION}/${project.id}`;
   try {
     const docRef = doc(db, PROJECTS_COLLECTION, project.id);
@@ -245,10 +242,6 @@ export async function saveProjectToFirestore(project: Project): Promise<boolean>
 
 export async function deleteProjectFromFirestore(projectId: string): Promise<boolean> {
   await ensureFirebaseAuth();
-  if (!auth.currentUser) {
-    console.warn('Skipping Firestore delete project: user not authenticated');
-    return false;
-  }
   const path = `${PROJECTS_COLLECTION}/${projectId}`;
   try {
     const docRef = doc(db, PROJECTS_COLLECTION, projectId);
@@ -265,7 +258,7 @@ export function subscribeToProjects(callback: (projects: Project[]) => void) {
     return onSnapshot(
       collection(db, PROJECTS_COLLECTION),
       (snapshot) => {
-        const projs = snapshot.docs.map(doc => doc.data() as Project);
+        const projs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
         callback(projs);
       },
       (error) => {
@@ -356,18 +349,22 @@ export function subscribeToContactMessages(callback: (messages: ContactMessage[]
 
 // --- Database Initialization ---
 export async function ensureMinimalSiteSettingsExist(
-  defaultSettings: SiteSettings
+  defaultSettings: SiteSettings,
+  defaultCategories: CategoryItem[] = DEFAULT_CATEGORIES
 ): Promise<{ siteSettings: SiteSettings; categories: CategoryItem[]; projects: Project[] }> {
+  await ensureFirebaseAuth();
   let settings = await getSiteSettingsFromFirestore();
-  const categories = await getCategoriesFromFirestore();
+  let categories = await getCategoriesFromFirestore();
   const projects = await getProjectsFromFirestore();
 
   if (!settings || !settings.artistName) {
-    await ensureFirebaseAuth();
-    if (auth.currentUser) {
-      await saveSiteSettingsToFirestore(defaultSettings);
-    }
+    await saveSiteSettingsToFirestore(defaultSettings);
     settings = defaultSettings;
+  }
+
+  if (!categories || categories.length === 0) {
+    await saveCategoriesToFirestore(defaultCategories);
+    categories = defaultCategories;
   }
 
   return { siteSettings: settings, categories, projects };

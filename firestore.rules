@@ -8,46 +8,24 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Helper functions
-    function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
-    }
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Site Settings collection: Public read, authenticated write
+    // Site Settings collection
     match /siteSettings/{settingId} {
-      allow read: if isValidId(settingId);
-      allow write: if isSignedIn() && isValidId(settingId);
+      allow read, write: if true;
     }
 
-    // Portfolio Projects collection: Public read, authenticated write
+    // Portfolio Projects collection
     match /projects/{projectId} {
-      allow read: if isValidId(projectId);
-      allow write: if isSignedIn() && isValidId(projectId);
+      allow read, write: if true;
     }
 
-    // Categories collection: Public read, authenticated write
+    // Categories collection
     match /categories/{catId} {
-      allow read: if isValidId(catId);
-      allow write: if isSignedIn() && isValidId(catId);
+      allow read, write: if true;
     }
 
-    // Contact Messages collection: Public create (recruiter contact form), read/update/delete by signed-in admin only
+    // Contact Messages collection
     match /messages/{messageId} {
-      allow read, update, delete: if isSignedIn() && isValidId(messageId);
-      allow create: if isValidId(messageId)
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 100
-        && request.resource.data.email is string
-        && request.resource.data.email.size() > 3
-        && request.resource.data.email.size() <= 150
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 5000;
+      allow read, write: if true;
     }
   }
 }

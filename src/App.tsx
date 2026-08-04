@@ -370,6 +370,18 @@ export default function App() {
     document.title = `${siteSettings.artistName} — ${siteSettings.professionalTitle}`;
   }, [siteSettings]);
 
+  if (isDataLoading) {
+    return (
+      <div className="fixed inset-0 bg-[#0E1014] z-[99999] flex flex-col items-center justify-center gap-4 text-white font-mono select-none">
+        <div className="w-12 h-12 border-4 border-[#D97706] border-t-transparent rounded-full animate-spin shadow-[0_0_25px_rgba(217,119,6,0.6)]"></div>
+        <div className="text-center">
+          <p className="text-sm font-bold uppercase tracking-widest text-[#F5F7FA]">Connecting to Cloud Firestore...</p>
+          <p className="text-xs text-[#A9B0BB] mt-1 font-mono">Loading portfolio projects & settings</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`min-h-screen relative transition-colors duration-300 selection:bg-[#D97706] selection:text-black ${

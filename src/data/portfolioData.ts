@@ -56,7 +56,12 @@ Currently available with immediate joining for Junior/Associate roles, Studio In
   ],
 };
 
-export const DEFAULT_CATEGORIES: CategoryItem[] = [];
+export const DEFAULT_CATEGORIES: CategoryItem[] = [
+  { id: 'cat-env', name: 'Environment Art', slug: 'environment', icon: '🏰', description: 'Real-time 3D game environments' },
+  { id: 'cat-props', name: 'Props & Assets', slug: 'props', icon: '📦', description: 'AAA hard-surface props & game assets' },
+  { id: 'cat-lighting', name: 'Lighting & LookDev', slug: 'lighting', icon: '💡', description: 'UE5 Lumen & Arnold look development' },
+  { id: 'cat-cinematic', name: 'Cinematics', slug: 'cinematic', icon: '🎬', description: 'Real-time Sequencer animations' },
+];
 
 export const SOFTWARE_LIST: SoftwareItem[] = [
   {
