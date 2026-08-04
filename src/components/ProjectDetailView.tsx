@@ -93,6 +93,41 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
         })),
       ];
 
+  // Video and YouTube helpers
+  const isVideoUrl = (url?: string, type?: string): boolean => {
+    if (type === 'video') return true;
+    if (type === 'youtube') return false;
+    if (!url) return false;
+
+    const lowerUrl = url.toLowerCase().split('?')[0].split('#')[0];
+
+    if (lowerUrl.includes('/video/upload/') || lowerUrl.includes('/video/')) {
+      return true;
+    }
+
+    const videoExtensions = [
+      '.mp4',
+      '.webm',
+      '.mov',
+      '.ogg',
+      '.m4v',
+      '.avi',
+      '.mkv',
+      '.flv',
+      '.wmv',
+      '.3gp',
+    ];
+
+    return videoExtensions.some((ext) => lowerUrl.endsWith(ext));
+  };
+
+  const isYouTubeUrl = (url?: string, type?: string): boolean => {
+    if (type === 'youtube') return true;
+    if (!url) return false;
+    const lowerUrl = url.toLowerCase();
+    return lowerUrl.includes('youtube.com') || lowerUrl.includes('youtu.be');
+  };
+
   // YouTube Helper
   const getYouTubeEmbedUrl = (url: string) => {
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
@@ -256,10 +291,14 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                 </div>
               ) : (
                 <video
-                  src={project.videoUrl}
                   controls
+                  playsInline
+                  preload="metadata"
                   className="w-full aspect-video object-cover"
-                />
+                  style={{ width: "100%", borderRadius: "12px" }}
+                >
+                  <source src={project.videoUrl} />
+                </video>
               )}
               <div className="p-3 bg-[#161B22] border-t border-white/5 flex items-center justify-between text-xs font-mono text-[#A9B0BB]">
                 <span className="flex items-center gap-2">
@@ -313,69 +352,82 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                 </span>
               </div>
 
-              {galleryItems.map((item, index) => (
-                <motion.div
-                  key={item.id || index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4 }}
-                  className={`group border rounded-xl overflow-hidden shadow-2xl transition-all ${
-                    darkMode
-                      ? 'bg-[#161B22] border-white/10 hover:border-[#D97706]/40'
-                      : 'bg-white border-[#E2E8F0] hover:border-[#F47A20]/40'
-                  }`}
-                >
-                  <div
-                    className="relative aspect-video bg-black cursor-pointer overflow-hidden"
-                    onClick={() => setLightboxIndex(index)}
-                  >
-                    {item.type === 'youtube' ? (
-                      <iframe
-                        src={getYouTubeEmbedUrl(item.url)}
-                        title={item.caption || project.title}
-                        className="w-full h-full border-0"
-                        allowFullScreen
-                      />
-                    ) : item.type === 'video' ? (
-                      <video src={item.url} controls className="w-full h-full object-cover" />
-                    ) : (
-                      <>
-                        <img
-                          src={item.url}
-                          alt={item.altText || item.caption || project.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                          <span className={`px-4 py-2 rounded-lg font-mono font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl ${
-                            darkMode ? 'bg-[#D97706] text-black' : 'bg-[#F47A20] text-white'
-                          }`}>
-                            <Maximize2 className="w-4 h-4" />
-                            <span>Inspect High-Res Render</span>
-                          </span>
-                        </div>
-                      </>
-                    )}
-                  </div>
+              {galleryItems.map((item, index) => {
+                const itemIsVideo = isVideoUrl(item.url, item.type);
+                const itemIsYouTube = isYouTubeUrl(item.url, item.type);
 
-                  {/* Caption & Description Footer */}
-                  {(item.caption || item.description) && (
-                    <div className={`p-4 border-t ${darkMode ? 'bg-[#161B22] border-white/5' : 'bg-white border-[#E2E8F0]'}`}>
-                      {item.caption && (
-                        <h4 className={`text-xs font-mono font-bold mb-1 ${darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'}`}>
-                          {item.caption}
-                        </h4>
-                      )}
-                      {item.description && (
-                        <p className={`text-xs font-sans leading-relaxed ${darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}`}>
-                          {item.description}
-                        </p>
+                return (
+                  <motion.div
+                    key={item.id || index}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4 }}
+                    className={`group border rounded-xl overflow-hidden shadow-2xl transition-all ${
+                      darkMode
+                        ? 'bg-[#161B22] border-white/10 hover:border-[#D97706]/40'
+                        : 'bg-white border-[#E2E8F0] hover:border-[#F47A20]/40'
+                    }`}
+                  >
+                    <div className="relative aspect-video bg-black overflow-hidden rounded-xl">
+                      {itemIsYouTube ? (
+                        <iframe
+                          src={getYouTubeEmbedUrl(item.url)}
+                          title={item.caption || project.title}
+                          className="w-full h-full border-0"
+                          allowFullScreen
+                        />
+                      ) : itemIsVideo ? (
+                        <video
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                          style={{ width: "100%", borderRadius: "12px" }}
+                        >
+                          <source src={item.url} />
+                        </video>
+                      ) : (
+                        <div
+                          className="w-full h-full cursor-pointer relative group"
+                          onClick={() => setLightboxIndex(index)}
+                        >
+                          <img
+                            src={item.url}
+                            alt={item.altText || item.caption || project.title}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
+                            referrerPolicy="no-referrer"
+                          />
+                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                            <span className={`px-4 py-2 rounded-lg font-mono font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl ${
+                              darkMode ? 'bg-[#D97706] text-black' : 'bg-[#F47A20] text-white'
+                            }`}>
+                              <Maximize2 className="w-4 h-4" />
+                              <span>Inspect High-Res Render</span>
+                            </span>
+                          </div>
+                        </div>
                       )}
                     </div>
-                  )}
-                </motion.div>
-              ))}
+
+                    {/* Caption & Description Footer */}
+                    {(item.caption || item.description) && (
+                      <div className={`p-4 border-t ${darkMode ? 'bg-[#161B22] border-white/5' : 'bg-white border-[#E2E8F0]'}`}>
+                        {item.caption && (
+                          <h4 className={`text-xs font-mono font-bold mb-1 ${darkMode ? 'text-[#F5F7FA]' : 'text-[#151515]'}`}>
+                            {item.caption}
+                          </h4>
+                        )}
+                        {item.description && (
+                          <p className={`text-xs font-sans leading-relaxed ${darkMode ? 'text-[#A9B0BB]' : 'text-[#5E6673]'}`}>
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
             </div>
 
             {/* Project Tags Section */}
@@ -512,7 +564,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               </button>
             </div>
 
-            {/* Lightbox Main Image Stage */}
+            {/* Lightbox Main Image/Video Stage */}
             <div className="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
               <button
                 onClick={() =>
@@ -525,12 +577,35 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                 <ChevronLeft className="w-6 h-6" />
               </button>
 
-              <img
-                src={galleryItems[lightboxIndex]?.url}
-                alt={galleryItems[lightboxIndex]?.caption || project.title}
-                className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
-                referrerPolicy="no-referrer"
-              />
+              {galleryItems[lightboxIndex] && (
+                isYouTubeUrl(galleryItems[lightboxIndex].url, galleryItems[lightboxIndex].type) ? (
+                  <div className="w-full max-w-4xl aspect-video rounded-lg overflow-hidden border border-white/10 shadow-2xl">
+                    <iframe
+                      src={getYouTubeEmbedUrl(galleryItems[lightboxIndex].url)}
+                      title={galleryItems[lightboxIndex].caption || project.title}
+                      className="w-full h-full border-0"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : isVideoUrl(galleryItems[lightboxIndex].url, galleryItems[lightboxIndex].type) ? (
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
+                    style={{ width: "100%", maxWidth: "1000px", borderRadius: "12px" }}
+                  >
+                    <source src={galleryItems[lightboxIndex].url} />
+                  </video>
+                ) : (
+                  <img
+                    src={galleryItems[lightboxIndex].url}
+                    alt={galleryItems[lightboxIndex].caption || project.title}
+                    className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
+                    referrerPolicy="no-referrer"
+                  />
+                )
+              )}
 
               <button
                 onClick={() =>
